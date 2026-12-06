@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+  id="D_cloture_actuelle" targetNamespace="https://github.com/valentinratigniet-byte/projet-32-cloture-mensuelle">
+<bpmn:collaboration id="C_cloture_actuelle"><bpmn:participant id="P_cloture_actuelle" name="Clôture mensuelle actuelle (manuelle) : J+1 à J+8" processRef="cloture_actuelle"/></bpmn:collaboration>
+<bpmn:process id="cloture_actuelle" isExecutable="false"><bpmn:laneSet id="LS_cloture_actuelle"><bpmn:lane id="L0" name="Comptables des 3 sociétés"><bpmn:flowNodeRef>s</bpmn:flowNodeRef><bpmn:flowNodeRef>saisir</bpmn:flowNodeRef><bpmn:flowNodeRef>exporter</bpmn:flowNodeRef><bpmn:flowNodeRef>relancer</bpmn:flowNodeRef><bpmn:flowNodeRef>corriger</bpmn:flowNodeRef><bpmn:flowNodeRef>arbitrer</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="L1" name="Contrôleur de gestion"><bpmn:flowNodeRef>collecter</bpmn:flowNodeRef><bpmn:flowNodeRef>g_recus</bpmn:flowNodeRef><bpmn:flowNodeRef>verifier</bpmn:flowNodeRef><bpmn:flowNodeRef>g_anom</bpmn:flowNodeRef><bpmn:flowNodeRef>pointer</bpmn:flowNodeRef><bpmn:flowNodeRef>g_ig</bpmn:flowNodeRef><bpmn:flowNodeRef>consolider</bpmn:flowNodeRef><bpmn:flowNodeRef>pack</bpmn:flowNodeRef><bpmn:flowNodeRef>repondre</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="L2" name="Direction financière"><bpmn:flowNodeRef>lire</bpmn:flowNodeRef><bpmn:flowNodeRef>g_q</bpmn:flowNodeRef><bpmn:flowNodeRef>fin</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
+<bpmn:startEvent id="s" name="Fin du mois"><bpmn:outgoing>F0</bpmn:outgoing></bpmn:startEvent>
+<bpmn:userTask id="saisir" name="Passer les dernières écritures"><bpmn:incoming>F0</bpmn:incoming><bpmn:outgoing>F1</bpmn:outgoing></bpmn:userTask>
+<bpmn:userTask id="exporter" name="Exporter le FEC et l'envoyer par mail"><bpmn:incoming>F1</bpmn:incoming><bpmn:outgoing>F2</bpmn:outgoing></bpmn:userTask>
+<bpmn:userTask id="collecter" name="Collecter les 3 FEC (0,5 j + relances)"><bpmn:incoming>F2</bpmn:incoming><bpmn:incoming>F5</bpmn:incoming><bpmn:incoming>F9</bpmn:incoming><bpmn:outgoing>F3</bpmn:outgoing></bpmn:userTask>
+<bpmn:exclusiveGateway id="g_recus" name="Les 3 reçus ?"><bpmn:incoming>F3</bpmn:incoming><bpmn:outgoing>F4</bpmn:outgoing><bpmn:outgoing>F6</bpmn:outgoing></bpmn:exclusiveGateway>
+<bpmn:sendTask id="relancer" name="Relancer par mail"><bpmn:incoming>F4</bpmn:incoming><bpmn:outgoing>F5</bpmn:outgoing></bpmn:sendTask>
+<bpmn:userTask id="verifier" name="Contrôler les balances à la main (1 j)"><bpmn:incoming>F6</bpmn:incoming><bpmn:outgoing>F7</bpmn:outgoing></bpmn:userTask>
+<bpmn:exclusiveGateway id="g_anom" name="Anomalie ?"><bpmn:incoming>F7</bpmn:incoming><bpmn:outgoing>F8</bpmn:outgoing><bpmn:outgoing>F10</bpmn:outgoing></bpmn:exclusiveGateway>
+<bpmn:userTask id="corriger" name="Corriger et réexporter"><bpmn:incoming>F8</bpmn:incoming><bpmn:outgoing>F9</bpmn:outgoing></bpmn:userTask>
+<bpmn:userTask id="pointer" name="Pointer l'intragroupe ligne à ligne (1 j)"><bpmn:incoming>F10</bpmn:incoming><bpmn:incoming>F13</bpmn:incoming><bpmn:outgoing>F11</bpmn:outgoing></bpmn:userTask>
+<bpmn:exclusiveGateway id="g_ig" name="Écart intragroupe ?"><bpmn:incoming>F11</bpmn:incoming><bpmn:outgoing>F12</bpmn:outgoing><bpmn:outgoing>F14</bpmn:outgoing></bpmn:exclusiveGateway>
+<bpmn:userTask id="arbitrer" name="Arbitrer l'écart avec les 2 sociétés"><bpmn:incoming>F12</bpmn:incoming><bpmn:outgoing>F13</bpmn:outgoing></bpmn:userTask>
+<bpmn:userTask id="consolider" name="Consolider par copier-coller (0,5 j)"><bpmn:incoming>F14</bpmn:incoming><bpmn:outgoing>F15</bpmn:outgoing></bpmn:userTask>
+<bpmn:userTask id="pack" name="Construire le pack (1 j)"><bpmn:incoming>F15</bpmn:incoming><bpmn:outgoing>F16</bpmn:outgoing></bpmn:userTask>
+<bpmn:userTask id="lire" name="Lire le pack"><bpmn:incoming>F16</bpmn:incoming><bpmn:incoming>F19</bpmn:incoming><bpmn:outgoing>F17</bpmn:outgoing></bpmn:userTask>
+<bpmn:exclusiveGateway id="g_q" name="Questions ?"><bpmn:incoming>F17</bpmn:incoming><bpmn:outgoing>F18</bpmn:outgoing><bpmn:outgoing>F20</bpmn:outgoing></bpmn:exclusiveGateway>
+<bpmn:userTask id="repondre" name="Rechercher et répondre"><bpmn:incoming>F18</bpmn:incoming><bpmn:outgoing>F19</bpmn:outgoing></bpmn:userTask>
+<bpmn:endEvent id="fin" name="Clôture validée"><bpmn:incoming>F20</bpmn:incoming></bpmn:endEvent>
+<bpmn:sequenceFlow id="F0" name="" sourceRef="s" targetRef="saisir"/>
+<bpmn:sequenceFlow id="F1" name="" sourceRef="saisir" targetRef="exporter"/>
+<bpmn:sequenceFlow id="F2" name="" sourceRef="exporter" targetRef="collecter"/>
+<bpmn:sequenceFlow id="F3" name="" sourceRef="collecter" targetRef="g_recus"/>
+<bpmn:sequenceFlow id="F4" name="non" sourceRef="g_recus" targetRef="relancer"/>
+<bpmn:sequenceFlow id="F5" name="" sourceRef="relancer" targetRef="collecter"/>
+<bpmn:sequenceFlow id="F6" name="oui" sourceRef="g_recus" targetRef="verifier"/>
+<bpmn:sequenceFlow id="F7" name="" sourceRef="verifier" targetRef="g_anom"/>
+<bpmn:sequenceFlow id="F8" name="oui" sourceRef="g_anom" targetRef="corriger"/>
+<bpmn:sequenceFlow id="F9" name="" sourceRef="corriger" targetRef="collecter"/>
+<bpmn:sequenceFlow id="F10" name="non" sourceRef="g_anom" targetRef="pointer"/>
+<bpmn:sequenceFlow id="F11" name="" sourceRef="pointer" targetRef="g_ig"/>
+<bpmn:sequenceFlow id="F12" name="oui" sourceRef="g_ig" targetRef="arbitrer"/>
+<bpmn:sequenceFlow id="F13" name="" sourceRef="arbitrer" targetRef="pointer"/>
+<bpmn:sequenceFlow id="F14" name="non" sourceRef="g_ig" targetRef="consolider"/>
+<bpmn:sequenceFlow id="F15" name="" sourceRef="consolider" targetRef="pack"/>
+<bpmn:sequenceFlow id="F16" name="" sourceRef="pack" targetRef="lire"/>
+<bpmn:sequenceFlow id="F17" name="" sourceRef="lire" targetRef="g_q"/>
+<bpmn:sequenceFlow id="F18" name="oui" sourceRef="g_q" targetRef="repondre"/>
+<bpmn:sequenceFlow id="F19" name="" sourceRef="repondre" targetRef="lire"/>
+<bpmn:sequenceFlow id="F20" name="non" sourceRef="g_q" targetRef="fin"/>
+</bpmn:process>
+<bpmndi:BPMNDiagram id="BD_cloture_actuelle"><bpmndi:BPMNPlane id="BP_cloture_actuelle" bpmnElement="C_cloture_actuelle">
+<bpmndi:BPMNShape id="P_cloture_actuelle_di" bpmnElement="P_cloture_actuelle" isHorizontal="true"><dc:Bounds x="40" y="0" width="2420" height="510"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="L0_di" bpmnElement="L0" isHorizontal="true"><dc:Bounds x="70" y="0" width="2390" height="170"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="L1_di" bpmnElement="L1" isHorizontal="true"><dc:Bounds x="70" y="170" width="2390" height="170"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="L2_di" bpmnElement="L2" isHorizontal="true"><dc:Bounds x="70" y="340" width="2390" height="170"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="s_di" bpmnElement="s"><dc:Bounds x="152.0" y="79.0" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="122.0" y="119.0" width="96" height="28"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="saisir_di" bpmnElement="saisir"><dc:Bounds x="275.0" y="61.0" width="120" height="72"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="exporter_di" bpmnElement="exporter"><dc:Bounds x="440.0" y="61.0" width="120" height="72"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="collecter_di" bpmnElement="collecter"><dc:Bounds x="605.0" y="231.0" width="120" height="72"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="g_recus_di" bpmnElement="g_recus" isMarkerVisible="true"><dc:Bounds x="805.0" y="242.0" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="775.0" y="296.0" width="110" height="28"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="relancer_di" bpmnElement="relancer"><dc:Bounds x="770.0" y="61.0" width="120" height="72"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="verifier_di" bpmnElement="verifier"><dc:Bounds x="935.0" y="231.0" width="120" height="72"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="g_anom_di" bpmnElement="g_anom" isMarkerVisible="true"><dc:Bounds x="1135.0" y="242.0" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="1105.0" y="296.0" width="110" height="28"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="corriger_di" bpmnElement="corriger"><dc:Bounds x="1100.0" y="61.0" width="120" height="72"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="pointer_di" bpmnElement="pointer"><dc:Bounds x="1265.0" y="231.0" width="120" height="72"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="g_ig_di" bpmnElement="g_ig" isMarkerVisible="true"><dc:Bounds x="1465.0" y="242.0" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="1435.0" y="296.0" width="110" height="28"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="arbitrer_di" bpmnElement="arbitrer"><dc:Bounds x="1430.0" y="61.0" width="120" height="72"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="consolider_di" bpmnElement="consolider"><dc:Bounds x="1595.0" y="231.0" width="120" height="72"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="pack_di" bpmnElement="pack"><dc:Bounds x="1760.0" y="231.0" width="120" height="72"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="lire_di" bpmnElement="lire"><dc:Bounds x="1925.0" y="401.0" width="120" height="72"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="g_q_di" bpmnElement="g_q" isMarkerVisible="true"><dc:Bounds x="2125.0" y="412.0" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="2095.0" y="466.0" width="110" height="28"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="repondre_di" bpmnElement="repondre"><dc:Bounds x="2090.0" y="231.0" width="120" height="72"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="fin_di" bpmnElement="fin"><dc:Bounds x="2297.0" y="419.0" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="2267.0" y="459.0" width="96" height="28"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNEdge id="F0_di" bpmnElement="F0"><di:waypoint x="188" y="97"/><di:waypoint x="275" y="97"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F1_di" bpmnElement="F1"><di:waypoint x="395" y="97"/><di:waypoint x="440" y="97"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F2_di" bpmnElement="F2"><di:waypoint x="560" y="97"/><di:waypoint x="582" y="97"/><di:waypoint x="582" y="267"/><di:waypoint x="605" y="267"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F3_di" bpmnElement="F3"><di:waypoint x="725" y="267"/><di:waypoint x="805" y="267"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F4_di" bpmnElement="F4"><di:waypoint x="830" y="242"/><di:waypoint x="830" y="133"/><bpmndi:BPMNLabel><dc:Bounds x="840.0" y="220.0" width="30" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F5_di" bpmnElement="F5"><di:waypoint x="830" y="133"/><di:waypoint x="830" y="158"/><di:waypoint x="665" y="158"/><di:waypoint x="665" y="231"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F6_di" bpmnElement="F6"><di:waypoint x="855" y="267"/><di:waypoint x="935" y="267"/><bpmndi:BPMNLabel><dc:Bounds x="863.0" y="249.0" width="30" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F7_di" bpmnElement="F7"><di:waypoint x="1055" y="267"/><di:waypoint x="1135" y="267"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F8_di" bpmnElement="F8"><di:waypoint x="1160" y="242"/><di:waypoint x="1160" y="133"/><bpmndi:BPMNLabel><dc:Bounds x="1170.0" y="220.0" width="30" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F9_di" bpmnElement="F9"><di:waypoint x="1160" y="133"/><di:waypoint x="1160" y="158"/><di:waypoint x="665" y="158"/><di:waypoint x="665" y="231"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F10_di" bpmnElement="F10"><di:waypoint x="1185" y="267"/><di:waypoint x="1265" y="267"/><bpmndi:BPMNLabel><dc:Bounds x="1193.0" y="249.0" width="30" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F11_di" bpmnElement="F11"><di:waypoint x="1385" y="267"/><di:waypoint x="1465" y="267"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F12_di" bpmnElement="F12"><di:waypoint x="1490" y="242"/><di:waypoint x="1490" y="133"/><bpmndi:BPMNLabel><dc:Bounds x="1500.0" y="220.0" width="30" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F13_di" bpmnElement="F13"><di:waypoint x="1490" y="133"/><di:waypoint x="1490" y="158"/><di:waypoint x="1325" y="158"/><di:waypoint x="1325" y="231"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F14_di" bpmnElement="F14"><di:waypoint x="1515" y="267"/><di:waypoint x="1595" y="267"/><bpmndi:BPMNLabel><dc:Bounds x="1523.0" y="249.0" width="30" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F15_di" bpmnElement="F15"><di:waypoint x="1715" y="267"/><di:waypoint x="1760" y="267"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F16_di" bpmnElement="F16"><di:waypoint x="1880" y="267"/><di:waypoint x="1902" y="267"/><di:waypoint x="1902" y="437"/><di:waypoint x="1925" y="437"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F17_di" bpmnElement="F17"><di:waypoint x="2045" y="437"/><di:waypoint x="2125" y="437"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F18_di" bpmnElement="F18"><di:waypoint x="2150" y="412"/><di:waypoint x="2150" y="303"/><bpmndi:BPMNLabel><dc:Bounds x="2160.0" y="390.0" width="30" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F19_di" bpmnElement="F19"><di:waypoint x="2150" y="303"/><di:waypoint x="2150" y="328"/><di:waypoint x="1985" y="328"/><di:waypoint x="1985" y="401"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F20_di" bpmnElement="F20"><di:waypoint x="2175" y="437"/><di:waypoint x="2297" y="437"/><bpmndi:BPMNLabel><dc:Bounds x="2183.0" y="419.0" width="30" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+</bpmndi:BPMNPlane></bpmndi:BPMNDiagram>
+</bpmn:definitions>

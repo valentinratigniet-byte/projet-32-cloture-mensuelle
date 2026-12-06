@@ -1,0 +1,10 @@
+﻿Étape;Responsable;Statut;Détail;Horodatage
+Dépôt des 3 FEC et des 3 relevés;Robot;OK;6 fichiers présents;06/12/2026 18:19:41
+C1 Format FEC;Robot;ÉCHEC;B : 3 ligne(s) illisible(s);06/12/2026 18:19:41
+C2 Équilibre des écritures;Robot;ÉCHEC;M : 1 écriture(s) déséquilibrée(s), écart total 12,40 €;06/12/2026 18:19:41
+C3 Plan de comptes;Robot;ÉCHEC;A : 1 compte(s) hors plan : 628800;06/12/2026 18:19:41
+C4 Période;Robot;ÉCHEC;B : 1 écriture(s) hors période;06/12/2026 18:19:41
+C5 Doublons;Robot;À SURVEILLER;M : 1 pièce(s) saisie(s) deux fois : AM60711005;06/12/2026 18:19:41
+C6 Rapprochement bancaire;Robot;ÉCHEC;A : solde banque 354 528,79 €, relevé 354 482,89 € : écart 45,90 €, 1 mouvement(s) non rapproché(s);06/12/2026 18:19:41
+C7 Réciprocité intragroupe;Robot;ÉCHEC;"M : 4 paire(s) en écart : Transport A → M (-65 354,58 €) ; Frais de siège M → B (-600,00 €) ; Créance A sur M / dette de M (78 425,50 €) ; Créance M sur B / dette de B (720,00 €) ; A : 2 paire(s) en écart : Transport A → M (-65 354,58 €) ; Créance A sur M / dette de M (78 425,50 €) ; B : 2 paire(s) en écart : Frais de siège M → B (-600,00 €) ; Créance M sur B / dette de B (720,00 €)";06/12/2026 18:19:41
+C8 Revue analytique;Robot;À SURVEILLER;"M : 2 poste(s) à commenter : 615000 Entretien et réparations (48 323,00 €) ; 624100 Transports groupe (-62 324,02 €)";06/12/2026 18:19:41

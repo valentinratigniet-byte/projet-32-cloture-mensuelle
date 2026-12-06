@@ -1,0 +1,34 @@
+/# Flux Power Automate Desktop « Clôture mensuelle ». À coller tel quel dans un flux vide (Ctrl+V dans le concepteur).
+Adapter la variable Racine au dossier du projet, et Depot au dossier où les sociétés déposent leurs FEC.#/
+SET Racine TO $'''C:\chemin\vers\projet-32-cloture-mensuelle'''
+SET Depot TO $'''%Racine%\data\propre\depot'''
+/# La période clôturée est le mois précédent (le flux tourne à J+1). #/
+DateTime.GetCurrentDateTime.Local DateTimeFormat: DateTime.DateTimeFormat.DateAndTime CurrentDateTime=> Maintenant
+DateTime.Add DateTime: Maintenant TimeToAdd: -1 TimeUnit: DateTime.TimeUnit.Months ResultedDate=> MoisPrecedent
+Text.ConvertDateTimeToText.FromCustomDateTime DateTime: MoisPrecedent CustomFormat: $'''yyyy-MM''' Result=> Periode
+SET Journal TO $'''%Racine%\robot\journal.txt'''
+File.WriteText File: Journal TextToWrite: $'''%Maintenant% : début de la clôture %Periode%''' AppendNewLine: True IfFileExists: File.IfFileExists.Append Encoding: File.FileEncoding.UTF8
+/# RG1-RG2 : attendre les 3 FEC, relancer tant qu'il en manque (3 tentatives ; en production, toutes les heures). #/
+LOOP Tentative FROM 1 TO 3 STEP 1
+    Folder.GetFiles Folder: Depot FileFilter: $'''*FEC*.txt''' IncludeSubfolders: False FailOnAccessDenied: True SortBy1: Folder.SortBy.NoSort SortDescending1: False SortBy2: Folder.SortBy.NoSort SortDescending2: False SortBy3: Folder.SortBy.NoSort SortDescending3: False Files=> FichiersFEC
+    IF FichiersFEC.Count >= 3 THEN
+        EXIT LOOP
+    END
+    File.WriteText File: Journal TextToWrite: $'''  tentative %Tentative% : %FichiersFEC.Count% FEC sur 3, relance des sociétés en retard''' AppendNewLine: True IfFileExists: File.IfFileExists.Append Encoding: File.FileEncoding.UTF8
+    WAIT 10
+END
+IF FichiersFEC.Count < 3 THEN
+    Display.ShowMessageDialog.ShowMessage Title: $'''Clôture %Periode%''' Message: $'''Il manque des FEC dans le dossier de dépôt : la clôture attend. Les sociétés en retard sont dans le journal.''' Icon: Display.Icon.Warning Buttons: Display.Buttons.OK DefaultButton: Display.DefaultButton.Button1 IsTopMost: False ButtonPressed=> Bouton
+    EXIT Code: 0
+END
+/# Contrôles, consolidation Power Query, recalcul, pack : la chaîne rend un code de sortie. #/
+Scripting.RunDOSCommand.RunDOSCommand DOSCommandOrApplication: $'''"%Racine%\robot\lancer_cloture.cmd" "%Depot%" %Periode%''' WorkingDirectory: Racine StandardOutput=> Sortie StandardError=> Erreurs ExitCode=> CodeRetour
+File.WriteText File: Journal TextToWrite: $'''  code %CodeRetour% : %Sortie%''' AppendNewLine: True IfFileExists: File.IfFileExists.Append Encoding: File.FileEncoding.UTF8
+SWITCH CodeRetour
+    CASE = 0
+        Display.ShowMessageDialog.ShowMessage Title: $'''Clôture %Periode% : pack prêt''' Message: $'''Le pack de clôture est dans %Racine%\sortie\%Periode%. Il reste au contrôleur à commenter les écarts et à valider (RG7).''' Icon: Display.Icon.Information Buttons: Display.Buttons.OK DefaultButton: Display.DefaultButton.Button1 IsTopMost: False ButtonPressed=> Bouton
+    CASE = 2
+        Display.ShowMessageDialog.ShowMessage Title: $'''Clôture %Periode% : contrôle bloquant''' Message: $'''La clôture est arrêtée. Rapport d'anomalies : %Racine%\sortie\%Periode%\rapport_anomalies_%Periode%.xlsx''' Icon: Display.Icon.Warning Buttons: Display.Buttons.OK DefaultButton: Display.DefaultButton.Button1 IsTopMost: False ButtonPressed=> Bouton
+    DEFAULT
+        Display.ShowMessageDialog.ShowMessage Title: $'''Clôture %Periode% : arrêt''' Message: $'''Code %CodeRetour%. %Sortie% %Erreurs%''' Icon: Display.Icon.ErrorIcon Buttons: Display.Buttons.OK DefaultButton: Display.DefaultButton.Button1 IsTopMost: False ButtonPressed=> Bouton
+END

@@ -1,0 +1,28 @@
+# Recette rejouée à chaque push : génération des FEC, 8 contrôles (mois propre et mois avec anomalies),
+# consolidation recalculée, BPMN valides. La consolidation Power Query, elle, a besoin d'Excel : vérifiée à chaque clôture.
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  recette:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pandas openpyxl
+      - name: Recette (cahier des charges §9)
+        run: python tests/test_recette.py
+      - name: Données publiées = données régénérées
+        run: git diff --exit-code -- data/
+      - name: BPMN 2.0 bien formés
+        run: |
+          python bpmn/construire.py
+          python -c "import xml.etree.ElementTree as E, glob; [E.parse(f) for f in glob.glob('bpmn/*.bpmn')]; print('bpmn ok')"
+          git diff --exit-code -- bpmn/

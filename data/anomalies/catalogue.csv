@@ -1,0 +1,10 @@
+controle_attendu;societe;piece;description
+C1;B;FB11003;date d'écriture au format JJ/MM/AAAA
+C2;M;FM11007;TVA collectée majorée de 12,40 € : écriture déséquilibrée
+C3;A;AA62811;compte 628800 absent du plan de comptes
+C4;B;FB12001;facture du mois suivant saisie dans la période
+C5;M;AM60711005;facture fournisseur saisie deux fois
+C6;A;FRAIS11;frais de tenue de compte du relevé non comptabilisés
+C7;B;FS-B11;frais de siège comptabilisés 4 200 € HT au lieu de 4 800 €
+C7;M;FA-GRP11;facture de transport de Démo Logistique non comptabilisée
+C8;M;AM615X11;réparation exceptionnelle de 48 000 € (aussi dans le jeu propre) : variation à commenter
