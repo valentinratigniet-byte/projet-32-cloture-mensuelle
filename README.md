@@ -72,6 +72,8 @@ qui rend le code 0, et écrit dans son journal « PACK PRÊT en 34 s ».
 
 ![Le flux dans Power Automate Desktop](docs/robot_power_automate.png)
 
+![Message de fin du robot](docs/robot_message.png)
+
 ![Clôture cible](bpmn/cloture_cible.png)
 
 ## Structure
