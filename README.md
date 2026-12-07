@@ -67,6 +67,10 @@ les écarts à commenter, avec une colonne vide pour le contrôleur, et la check
 **7. Confier l'enchaînement au robot.** [Power Automate Desktop](robot/flux_cloture.txt) (RPA, gratuit sous
 Windows) calcule la période, attend les 3 FEC en journalisant les retardataires, lance la chaîne et réagit à son
 code de sortie : pack prêt, contrôle bloquant (avec le chemin du rapport d'anomalies) ou arrêt.
+Testé de bout en bout dans Power Automate Desktop 2.74 le 07/12/2026 : le robot trouve les 3 FEC, lance la chaîne,
+qui rend le code 0, et écrit dans son journal « PACK PRÊT en 34 s ».
+
+![Le flux dans Power Automate Desktop](docs/robot_power_automate.png)
 
 ![Clôture cible](bpmn/cloture_cible.png)
 
@@ -95,7 +99,9 @@ python tests/test_recette.py                                   # recette
 ```
 
 Pour le robot : dans Power Automate Desktop, créer un flux vide, y coller [`robot/flux_cloture.txt`](robot/flux_cloture.txt)
-et renseigner la variable `Racine`.
+et renseigner la variable `Racine`. Le texte suit la syntaxe que Power Automate Desktop exporte lui-même
+(barres obliques inverses doublées). La commande commence par `call` : sans lui, `cmd` retire le premier et le dernier
+guillemet de la ligne et le chemin du lanceur devient invalide.
 
 ## Limites
 

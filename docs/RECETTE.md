@@ -47,6 +47,7 @@ un onglet de synthèse et un onglet par contrôle en défaut, avec les lignes en
 | **Travail du contrôleur** | **4 jours** | **≈ 0,5 jour** : commenter les écarts, valider |
 | **Chaîne automatique** | | **20 à 30 secondes** (mesuré, 3 FEC de 1 400 à 5 400 lignes) |
 | Pack livré | J+8 | J+1 si tout est conforme ; J+2 ou J+3 s'il faut faire corriger |
+| Robot Power Automate Desktop | | flux complet testé le 07/12/2026 : code 0, pack prêt en 34 s |
 
 Seuls les temps de la chaîne automatique sont mesurés. Les durées « avant » sont des estimations courantes pour
 un groupe de cette taille, et la demi-journée « après » une estimation du temps de commentaire : je ne présente
