@@ -5,3 +5,4 @@ __pycache__/
 ~$*
 *.log
 sortie/
+robot/journal.txt
